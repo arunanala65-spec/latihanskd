@@ -1653,7 +1653,7 @@ function shareText(){
 function scoreCardBlob(){
   return new Promise(function(resolve){
     var s=state.session, r=state.lastResult.result;
-    var W=1080,H=1080,c=document.createElement("canvas"); c.width=W; c.height=H;
+    var W=1080,H=1920,c=document.createElement("canvas"); c.width=W; c.height=H;
     var x=c.getContext("2d");
     var g=x.createLinearGradient(0,0,0,H);
     g.addColorStop(0,"#0a2a5e"); g.addColorStop(1,"#071d42");
@@ -1665,42 +1665,42 @@ function scoreCardBlob(){
         :s.kind==="daily"?"HASIL SOAL HARI INI SKD"
         :"HASIL LATIHAN "+MATERI[s.materi].code+" SET "+s.setNo;
       x.fillStyle="#9db8dd"; x.font="800 34px 'Plus Jakarta Sans',sans-serif";
-      x.fillText(label,W/2,330);
-      x.fillStyle="#ffffff"; x.font="800 230px 'Plus Jakarta Sans',sans-serif";
-      x.fillText(String(r.total),W/2,575);
-      x.fillStyle="#ffc531"; x.font="700 44px 'Plus Jakarta Sans',sans-serif";
-      x.fillText("dari "+r.max+" poin",W/2,645);
+      x.fillText(label,W/2,640);
+      x.fillStyle="#ffffff"; x.font="800 320px 'Plus Jakarta Sans',sans-serif";
+      x.fillText(String(r.total),W/2,960);
+      x.fillStyle="#ffc531"; x.font="700 52px 'Plus Jakarta Sans',sans-serif";
+      x.fillText("dari "+r.max+" poin",W/2,1060);
       var verdict = s.kind==="tryout"
         ? (["twk","tiu","tkp"].every(function(m){return r.per[m].score>=MATERI[m].pg;}) ? "Lolos ketiga ambang batas!" : "Belum lolos semua ambang")
         : s.kind==="daily" ? (r.total/r.max>=0.7 ? "Soal hari ini tuntas!" : "Soal hari ini selesai")
         : $("verdict").textContent;
-      x.font="700 36px 'Plus Jakarta Sans',sans-serif";
+      x.font="700 42px 'Plus Jakarta Sans',sans-serif";
       var vw=Math.min(W-140,x.measureText(verdict).width+72);
       x.fillStyle="rgba(255,197,49,.16)";
-      x.beginPath(); x.roundRect((W-vw)/2,685,vw,72,36); x.fill();
+      x.beginPath(); x.roundRect((W-vw)/2,1130,vw,88,44); x.fill();
       x.strokeStyle="rgba(255,197,49,.55)"; x.lineWidth=2; x.stroke();
-      x.fillStyle="#ffd75e"; x.fillText(verdict,W/2,733);
+      x.fillStyle="#ffd75e"; x.fillText(verdict,W/2,1188);
       if(s.kind==="tryout"){
-        x.font="700 38px 'Plus Jakarta Sans',sans-serif";
+        x.font="700 44px 'Plus Jakarta Sans',sans-serif";
         ["twk","tiu","tkp"].forEach(function(m,i){
           var pp=r.per[m], pass=pp.score>=MATERI[m].pg;
           x.fillStyle="#dbe7fa";
-          x.fillText(MATERI[m].code+"  "+pp.score+" / "+pp.max+"   ·   ambang "+MATERI[m].pg+"   "+(pass?"✓ Lolos":"✗ Belum"),W/2,825+i*56);
+          x.fillText(MATERI[m].code+"  "+pp.score+" / "+pp.max+"   ·   ambang "+MATERI[m].pg+"   "+(pass?"✓ Lolos":"✗ Belum"),W/2,1360+i*72);
         });
       } else {
-        x.fillStyle="#dbe7fa"; x.font="700 38px 'Plus Jakarta Sans',sans-serif";
-        x.fillText("Berani coba dan kalahkan skorku?",W/2,850);
+        x.fillStyle="#dbe7fa"; x.font="700 44px 'Plus Jakarta Sans',sans-serif";
+        x.fillText("Berani coba dan kalahkan skorku?",W/2,1400);
       }
-      x.fillStyle="#ffffff"; x.font="800 40px 'Plus Jakarta Sans',sans-serif";
-      x.fillText("latihanskd.my.id",W/2,1005);
-      x.fillStyle="#9db8dd"; x.font="600 30px 'Plus Jakarta Sans',sans-serif";
-      x.fillText("420 soal SKD CPNS gratis + pembahasan",W/2,1050);
+      x.fillStyle="#ffffff"; x.font="800 52px 'Plus Jakarta Sans',sans-serif";
+      x.fillText("latihanskd.my.id",W/2,1720);
+      x.fillStyle="#9db8dd"; x.font="600 36px 'Plus Jakarta Sans',sans-serif";
+      x.fillText("420 soal SKD CPNS gratis + pembahasan",W/2,1795);
       c.toBlob(resolve,"image/png");
     }
     var logo=document.querySelector(".brand img");
     if(logo && logo.complete && logo.naturalWidth){
-      var lw=620, lh=lw*logo.naturalHeight/logo.naturalWidth;
-      x.drawImage(logo,(W-lw)/2,60,lw,lh);
+      var lw=720, lh=lw*logo.naturalHeight/logo.naturalWidth;
+      x.drawImage(logo,(W-lw)/2,150,lw,lh);
       draw();
     } else draw();
   });
