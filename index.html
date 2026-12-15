@@ -1732,7 +1732,7 @@ function scoreCardBlob(){
       rows.forEach(function(row,i){
         var y=1172+i*98;
         x.fillStyle="#e6eefc"; x.textAlign="left"; x.textBaseline="middle";
-        x.font="700 40px 'Plus Jakarta Sans',sans-serif";
+        x.font="700 36px 'Plus Jakarta Sans',sans-serif";
         x.fillText(row.text,125,y);
         x.fillStyle=row.ok===false?"#dc4646":"#ffc531";
         x.beginPath(); x.roundRect(795,y-35,175,70,16); x.fill();
