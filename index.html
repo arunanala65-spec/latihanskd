@@ -2546,6 +2546,7 @@ function finishSession(auto){
   renderResult(auto);
   show("result"); renderSets();
   if(window.monetagVignette) monetagVignette();
+  if(window.monetagInPagePush) monetagInPagePush();
   if(auto) toast("Waktu habis — jawabanmu langsung dinilai.");
 }
 function renderResult(auto){
@@ -2953,7 +2954,6 @@ if(state.unlockAll) $("unlockAll").setAttribute("aria-checked","true");
     },1500);
   };
   window.monetagInPagePush=function(){
-    return; /* DIMATIKAN SEMENTARA 16 Des 2026: iklan judi slot + nempel saat ngerjain soal; aktifkan lagi setelah support Monetag blokir kategori */
     if(inPageLoaded) return;
     var src='https://nap5k.com/tag.min.js';
     inPageLoaded=true;
@@ -2962,8 +2962,7 @@ if(state.unlockAll) $("unlockAll").setAttribute("aria-checked","true");
     s.src=src;
     (document.head||document.documentElement).appendChild(s);
   };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monetagInPagePush);
-  else monetagInPagePush();
+  /* in-page push hanya dimuat di halaman hasil (finishSession), bukan homepage/soal */
 })();
 </script>
 </body>
