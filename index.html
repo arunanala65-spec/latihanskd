@@ -2545,6 +2545,7 @@ function finishSession(auto){
     skor:r.total,skor_maks:r.max,persen:Math.round(r.total/r.max*100),mode:state.mode});
   renderResult(auto);
   show("result"); renderSets();
+  if(window.monetagVignette) monetagVignette();
   if(auto) toast("Waktu habis — jawabanmu langsung dinilai.");
 }
 function renderResult(auto){
@@ -2894,12 +2895,13 @@ var INFO={
     "<li>Soal Hari Ini dan streak latihan untuk menjaga konsistensi belajar.</li></ul>"+
     "<p>Ambang batas yang ditampilkan adalah ambang formasi umum; formasi khusus dapat berbeda. Selalu cek pengumuman resmi instansi tujuanmu dan portal SSCASN untuk jadwal serta ketentuan seleksi.</p>"},
   privasi:{title:"Kebijakan Privasi",body:
-    "<p>Terakhir diperbarui: 15 Desember 2026.</p>"+
+    "<p>Terakhir diperbarui: 16 Desember 2026.</p>"+
     "<h3>Data yang kami kumpulkan</h3><ul>"+
     "<li><b>Statistik kunjungan (Google Analytics 4):</b> halaman yang dibuka, sumber kunjungan, jenis perangkat/browser, perkiraan lokasi, dan interaksi seperti memulai/menyelesaikan latihan. Google Analytics memakai cookie seperti <i>_ga</i>; data diproses Google sesuai kebijakan privasi Google. Kamu dapat memblokir cookie ini di pengaturan browser atau memakai add-on opt-out Google Analytics.</li>"+
     "<li><b>Progres latihan:</b> skor terbaik, set yang selesai, dan streak harian disimpan di penyimpanan lokal (localStorage) browser perangkatmu sendiri. Data ini tidak dikirim ke server kami dan terhapus bila kamu membersihkan data browser.</li>"+
     "<li><b>Tanpa akun:</b> situs ini tidak meminta nama, email, atau kata sandi untuk berlatih.</li></ul>"+
-    "<h3>Tautan pihak ketiga</h3><p>Tombol WhatsApp mengarah ke WhatsApp; percakapan di sana tunduk pada kebijakan privasi WhatsApp/Meta. Kami tidak menjual data pribadi dan tidak menggunakannya untuk iklan tertarget.</p>"+
+    "<h3>Iklan</h3><p>Situs ini menampilkan iklan dari jaringan Monetag untuk membiayai layanan gratis ini. Monetag dapat memakai cookie/penyimpanan lokal dan data perangkat (seperti alamat IP, jenis browser, dan halaman yang dibuka) untuk menayangkan dan mengukur iklan sesuai kebijakan privasi Monetag. Kamu dapat memblokir cookie pihak ketiga di pengaturan browser.</p>"+
+    "<h3>Tautan pihak ketiga</h3><p>Tombol WhatsApp mengarah ke WhatsApp; percakapan di sana tunduk pada kebijakan privasi WhatsApp/Meta. Kami tidak menjual data pribadi.</p>"+
     "<h3>Kontak</h3><p>Pertanyaan soal privasi dapat disampaikan lewat WhatsApp +62 822-3406-1450.</p>"},
   kontak:{title:"Kontak",body:
     "<p>Pertanyaan, koreksi soal, atau kerja sama dapat disampaikan lewat WhatsApp:</p>"+
@@ -2934,6 +2936,33 @@ if(state.unlockAll) $("unlockAll").setAttribute("aria-checked","true");
       setTab(mulai); startSet(mulai,n);
     }
   }catch(e){}
+})();
+</script>
+<script>
+/* Monetag — vignette setelah selesai latihan, in-page push di homepage.
+   Popunder sengaja tidak dipasang. */
+(function(){
+  var vignetteLoaded=false, inPageLoaded=false;
+  window.monetagVignette=function(){
+    if(vignetteLoaded) return; vignetteLoaded=true;
+    setTimeout(function(){
+      var s=document.createElement('script');
+      s.dataset.zone='12501843';
+      s.src='https://n6wxm.com/vignette.min.js';
+      (document.body||document.documentElement).appendChild(s);
+    },1500);
+  };
+  window.monetagInPagePush=function(){
+    if(inPageLoaded) return;
+    var src='https://nap5k.com/tag.min.js';
+    inPageLoaded=true;
+    var s=document.createElement('script');
+    s.dataset.zone='12501844';
+    s.src=src;
+    (document.head||document.documentElement).appendChild(s);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',monetagInPagePush);
+  else monetagInPagePush();
 })();
 </script>
 </body>
