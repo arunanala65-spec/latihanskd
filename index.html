@@ -1661,6 +1661,15 @@ function scoreCardBlob(){
       g.addColorStop(0,"#0a2a5e"); g.addColorStop(1,"#06183a");
       x.fillStyle=g; x.fillRect(0,y0,W,y1-y0);
     }
+    function fitCenter(text,y,maxSize,maxWidth,color,weight){
+      var size=maxSize;
+      x.font=(weight||800)+" "+size+"px 'Plus Jakarta Sans',sans-serif";
+      while(x.measureText(text).width>maxWidth && size>20){
+        size-=2; x.font=(weight||800)+" "+size+"px 'Plus Jakarta Sans',sans-serif";
+      }
+      x.fillStyle=color; x.textAlign="center"; x.textBaseline="middle";
+      x.fillText(text,W/2,y);
+    }
     function center(text,y,size,color,weight){
       x.fillStyle=color; x.textAlign="center"; x.textBaseline="middle";
       x.font=(weight||800)+" "+size+"px 'Plus Jakarta Sans',sans-serif";
@@ -1668,35 +1677,38 @@ function scoreCardBlob(){
     }
     function draw(){
       /* pita label */
-      band(320,525);
+      band(338,540);
       x.fillStyle="#ffc531";
-      x.beginPath(); x.moveTo(0,352); x.lineTo(120,338); x.lineTo(96,430); x.lineTo(0,442); x.closePath(); x.fill();
-      x.beginPath(); x.moveTo(W,338); x.lineTo(W,430); x.lineTo(984,442); x.lineTo(960,352); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(0,372); x.lineTo(120,358); x.lineTo(96,450); x.lineTo(0,462); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(W,358); x.lineTo(W,450); x.lineTo(984,462); x.lineTo(960,372); x.closePath(); x.fill();
       x.fillStyle="#f0f6ff";
-      x.beginPath(); x.moveTo(170,352); x.lineTo(925,338); x.lineTo(885,432); x.lineTo(130,446); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(170,372); x.lineTo(925,358); x.lineTo(885,452); x.lineTo(130,466); x.closePath(); x.fill();
       var line1=s.kind==="tryout"?"HASIL TRYOUT SKD":s.kind==="daily"?"HASIL SOAL HARI INI":"HASIL LATIHAN "+MATERI[s.materi].code;
       var line2=s.kind==="tryout"?"110 SOAL":s.kind==="daily"?"5 SOAL CAMPURAN":"SET "+s.setNo+" · 15 SOAL";
-      center(line1,393,57,"#0a2350");
+      fitCenter(line1,413,57,660,"#0a2350");
       x.fillStyle="#ffc531";
-      x.beginPath(); x.moveTo(305,440); x.lineTo(790,430); x.lineTo(758,505); x.lineTo(272,515); x.closePath(); x.fill();
-      center(line2,472,50,"#0a2350");
+      x.beginPath(); x.moveTo(255,458); x.lineTo(840,448); x.lineTo(808,523); x.lineTo(222,533); x.closePath(); x.fill();
+      fitCenter(line2,490,50,500,"#0a2350");
       /* skor besar */
-      band(525,885);
+      band(540,885);
+      var scoreText=String(r.total);
+      var scoreSize=scoreText.length>=3?315:scoreText.length===2?300:300;
+      x.font="800 "+scoreSize+"px 'Plus Jakarta Sans',sans-serif";
+      var scoreW=x.measureText(scoreText).width;
       x.strokeStyle="#ffc531"; x.lineWidth=9;
       x.shadowColor="rgba(255,197,49,.75)"; x.shadowBlur=26;
-      x.beginPath(); x.ellipse(W/2,705,465,158,0,0,Math.PI*2); x.stroke();
+      x.beginPath(); x.ellipse(W/2,712,Math.min(480,scoreW/2+105),158,0,0,Math.PI*2); x.stroke();
       x.shadowBlur=0;
-      x.font="800 315px 'Plus Jakarta Sans',sans-serif";
       x.textAlign="center"; x.textBaseline="middle";
-      x.fillStyle="#1663d9"; x.fillText(String(r.total),W/2+7,712);
-      x.fillStyle="#ffffff"; x.fillText(String(r.total),W/2,705);
+      x.fillStyle="#1663d9"; x.fillText(scoreText,W/2+7,719);
+      x.fillStyle="#ffffff"; x.fillText(scoreText,W/2,712);
       /* dari poin */
-      band(885,978);
+      band(868,978);
       x.fillStyle="#ffc531";
       x.beginPath(); x.roundRect(255,892,570,76,18); x.fill();
       center("dari "+r.max+" poin",931,50,"#0a2350");
       /* verdict */
-      band(978,1088);
+      band(978,1096);
       var allPass=s.kind==="tryout"&&["twk","tiu","tkp"].every(function(m){return r.per[m].score>=MATERI[m].pg;});
       var verdict=s.kind==="tryout"?(allPass?"✓ Lolos ketiga ambang batas!":"✗ Belum lolos semua ambang")
         :s.kind==="daily"?(r.total/r.max>=0.7?"✓ Soal hari ini tuntas!":"Soal hari ini selesai")
