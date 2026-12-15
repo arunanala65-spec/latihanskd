@@ -612,6 +612,7 @@
         <div class="result-actions">
           <button type="button" class="btn wa" id="btnShareWa">Bagikan Skor ke WhatsApp</button>
           <button type="button" class="btn ghost" id="btnCopyLink">Salin Tautan</button>
+          <button type="button" class="btn ghost" id="btnDownloadCard">Unduh Kartu Skor</button>
           <button type="button" class="btn ghost" id="btnRetry">Ulangi Set Ini</button>
           <button type="button" class="btn" id="btnNextSet">Set Berikutnya →</button>
           <button type="button" class="btn ghost" id="btnHome">Kembali ke Beranda</button>
@@ -1649,9 +1650,83 @@ function shareText(){
   return "Skor "+label+"-ku "+r.total+"/"+r.max+"."+passNote+
     " Berani coba? Latihan SKD CPNS gratis, 420 soal + pembahasan: https://latihanskd.my.id/?utm_source=share&utm_medium=whatsapp";
 }
+function scoreCardBlob(){
+  return new Promise(function(resolve){
+    var s=state.session, r=state.lastResult.result;
+    var W=1080,H=1080,c=document.createElement("canvas"); c.width=W; c.height=H;
+    var x=c.getContext("2d");
+    var g=x.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#0a2a5e"); g.addColorStop(1,"#071d42");
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.fillStyle="#ffc531"; x.fillRect(0,H-18,W,18);
+    function draw(){
+      x.textAlign="center";
+      var label=s.kind==="tryout"?"HASIL TRYOUT SKD 110 SOAL"
+        :s.kind==="daily"?"HASIL SOAL HARI INI SKD"
+        :"HASIL LATIHAN "+MATERI[s.materi].code+" SET "+s.setNo;
+      x.fillStyle="#9db8dd"; x.font="800 34px 'Plus Jakarta Sans',sans-serif";
+      x.fillText(label,W/2,330);
+      x.fillStyle="#ffffff"; x.font="800 230px 'Plus Jakarta Sans',sans-serif";
+      x.fillText(String(r.total),W/2,575);
+      x.fillStyle="#ffc531"; x.font="700 44px 'Plus Jakarta Sans',sans-serif";
+      x.fillText("dari "+r.max+" poin",W/2,645);
+      var verdict = s.kind==="tryout"
+        ? (["twk","tiu","tkp"].every(function(m){return r.per[m].score>=MATERI[m].pg;}) ? "Lolos ketiga ambang batas!" : "Belum lolos semua ambang")
+        : s.kind==="daily" ? (r.total/r.max>=0.7 ? "Soal hari ini tuntas!" : "Soal hari ini selesai")
+        : $("verdict").textContent;
+      x.font="700 36px 'Plus Jakarta Sans',sans-serif";
+      var vw=Math.min(W-140,x.measureText(verdict).width+72);
+      x.fillStyle="rgba(255,197,49,.16)";
+      x.beginPath(); x.roundRect((W-vw)/2,685,vw,72,36); x.fill();
+      x.strokeStyle="rgba(255,197,49,.55)"; x.lineWidth=2; x.stroke();
+      x.fillStyle="#ffd75e"; x.fillText(verdict,W/2,733);
+      if(s.kind==="tryout"){
+        x.font="700 38px 'Plus Jakarta Sans',sans-serif";
+        ["twk","tiu","tkp"].forEach(function(m,i){
+          var pp=r.per[m], pass=pp.score>=MATERI[m].pg;
+          x.fillStyle="#dbe7fa";
+          x.fillText(MATERI[m].code+"  "+pp.score+" / "+pp.max+"   ·   ambang "+MATERI[m].pg+"   "+(pass?"✓ Lolos":"✗ Belum"),W/2,825+i*56);
+        });
+      } else {
+        x.fillStyle="#dbe7fa"; x.font="700 38px 'Plus Jakarta Sans',sans-serif";
+        x.fillText("Berani coba dan kalahkan skorku?",W/2,850);
+      }
+      x.fillStyle="#ffffff"; x.font="800 40px 'Plus Jakarta Sans',sans-serif";
+      x.fillText("latihanskd.my.id",W/2,1005);
+      x.fillStyle="#9db8dd"; x.font="600 30px 'Plus Jakarta Sans',sans-serif";
+      x.fillText("420 soal SKD CPNS gratis + pembahasan",W/2,1050);
+      c.toBlob(resolve,"image/png");
+    }
+    var logo=document.querySelector(".brand img");
+    if(logo && logo.complete && logo.naturalWidth){
+      var lw=620, lh=lw*logo.naturalHeight/logo.naturalWidth;
+      x.drawImage(logo,(W-lw)/2,60,lw,lh);
+      draw();
+    } else draw();
+  });
+}
+function downloadCard(blob){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="skor-skdpns.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+}
 $("btnShareWa").addEventListener("click",function(){
   track("bagikan_skor",{jenis:state.session.kind,skor:state.lastResult.result.total});
-  window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank","noopener");
+  scoreCardBlob().then(function(blob){
+    var file=blob ? new File([blob],"skor-skdpns.png",{type:"image/png"}) : null;
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file],text:shareText()}).catch(function(){});
+    } else {
+      if(blob) downloadCard(blob);
+      toast("Kartu skor terunduh — lampirkan gambarnya di WhatsApp ya.");
+      window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank","noopener");
+    }
+  });
+});
+$("btnDownloadCard").addEventListener("click",function(){
+  track("unduh_kartu_skor",{jenis:state.session.kind,skor:state.lastResult.result.total});
+  scoreCardBlob().then(function(blob){ if(blob){ downloadCard(blob); toast("Kartu skor terunduh."); } });
 });
 $("btnCopyLink").addEventListener("click",function(){
   var text=shareText();
