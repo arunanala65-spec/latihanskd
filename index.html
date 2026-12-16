@@ -578,7 +578,7 @@
         </details>
       </div>
 
-      <a class="aff-card" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
+      <a class="aff-card" data-posisi="beranda" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
         <span class="aff-badge">BUKU<br>CPNS</span>
         <span class="aff-body">
           <strong>Rekomendasi: Buku CPNS 2027 — Panduan Lengkap Sukses Seleksi CPNS</strong>
@@ -672,7 +672,7 @@
           <button type="button" class="btn" id="btnNextSet">Set Berikutnya →</button>
           <button type="button" class="btn ghost" id="btnHome">Kembali ke Beranda</button>
         </div>
-        <a class="aff-card" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
+        <a class="aff-card" data-posisi="hasil" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
           <span class="aff-badge">BUKU<br>CPNS</span>
           <span class="aff-body">
             <strong>Mau naikkan skor? Buku CPNS 2027 — Panduan Lengkap Sukses Seleksi CPNS</strong>
@@ -2341,7 +2341,7 @@ function show(view){
 }
 document.addEventListener("click",function(e){
   if(e.target.closest && e.target.closest("#tgFloat")) track("klik_telegram",{});
-  if(e.target.closest && e.target.closest(".aff-card")) track("klik_affiliate",{produk:"buku-cpns-2027"});
+  if(e.target.closest && e.target.closest(".aff-card")) track("klik_affiliate",{produk:"buku-cpns-2027",posisi:(e.target.closest(".aff-card").dataset.posisi||"")});
 });
 
 /* ---------- Beranda: daftar set ---------- */
@@ -2981,7 +2981,7 @@ var INFO={
     "<li><b>Progres latihan:</b> skor terbaik, set yang selesai, dan streak harian disimpan di penyimpanan lokal (localStorage) browser perangkatmu sendiri. Data ini tidak dikirim ke server kami dan terhapus bila kamu membersihkan data browser.</li>"+
     "<li><b>Tanpa akun:</b> situs ini tidak meminta nama, email, atau kata sandi untuk berlatih.</li></ul>"+
     "<h3>Iklan</h3><p>Situs ini menampilkan iklan dari jaringan Monetag untuk membiayai layanan gratis ini. Monetag dapat memakai cookie/penyimpanan lokal dan data perangkat (seperti alamat IP, jenis browser, dan halaman yang dibuka) untuk menayangkan dan mengukur iklan sesuai kebijakan privasi Monetag. Kamu dapat memblokir cookie pihak ketiga di pengaturan browser.</p>"+
-    "<h3>Tautan pihak ketiga</h3><p>Tombol WhatsApp mengarah ke WhatsApp; percakapan di sana tunduk pada kebijakan privasi WhatsApp/Meta. Kami tidak menjual data pribadi.</p>"+
+    "<h3>Tautan pihak ketiga</h3><p>Tombol WhatsApp mengarah ke WhatsApp dan tombol grup diskusi mengarah ke Telegram; aktivitas di sana tunduk pada kebijakan privasi masing-masing layanan. Situs ini juga memuat tautan afiliasi Shopee: pembelian melalui tautan tersebut dapat memberi komisi kepada pengelola tanpa menambah harga yang kamu bayar. Harga dan rating pada kartu rekomendasi dapat berubah mengikuti Shopee. Kami tidak menjual data pribadi.</p>"+
     "<h3>Kontak</h3><p>Pertanyaan soal privasi dapat disampaikan lewat WhatsApp +62 822-3406-1450.</p>"},
   kontak:{title:"Kontak",body:
     "<p>Pertanyaan, koreksi soal, atau kerja sama dapat disampaikan lewat WhatsApp:</p>"+
