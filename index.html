@@ -335,6 +335,20 @@
     .wa-float{padding:8px}
     .wa-float .wa-text{display:none}
   }
+  /* ---------- Kartu afiliasi ---------- */
+  .aff-card{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;
+    background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fed7aa;border-radius:16px;
+    padding:16px 18px;margin:18px 0;transition:transform .15s,box-shadow .15s}
+  .aff-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(194,65,12,.18)}
+  .aff-badge{flex:none;background:#ee4d2d;color:#fff;font-weight:800;font-size:13px;
+    border-radius:10px;padding:10px 12px;text-align:center;line-height:1.2}
+  .aff-body{flex:1;min-width:0}
+  .aff-body strong{display:block;font-size:15.5px;line-height:1.35}
+  .aff-body span{display:block;font-size:13px;color:#7c4a21;margin-top:3px;line-height:1.45}
+  .aff-price{flex:none;text-align:right}
+  .aff-price b{display:block;color:#ee4d2d;font-size:17px;white-space:nowrap}
+  .aff-price small{font-size:11.5px;color:#9a6a3a}
+  @media (max-width:560px){ .aff-card{flex-wrap:wrap} .aff-price{text-align:left} }
 
   @media (max-width:900px){
     .app{grid-template-columns:1fr}
@@ -564,6 +578,15 @@
         </details>
       </div>
 
+      <a class="aff-card" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
+        <span class="aff-badge">BUKU<br>CPNS</span>
+        <span class="aff-body">
+          <strong>Rekomendasi: Buku CPNS 2027 — Panduan Lengkap Sukses Seleksi CPNS</strong>
+          <span>Kupas tuntas TWK · TIU · TKP, +5.100 soal prediksi, bonus simulasi CAT &amp; tryout. Rating 4,8 · 6RB+ terjual di Shopee.</span>
+        </span>
+        <span class="aff-price"><b>Rp37.000</b><small>dengan voucher · link afiliasi</small></span>
+      </a>
+
       <footer class="site-foot">
         <button type="button" data-info="tentang">Tentang</button>
         <button type="button" data-info="privasi">Kebijakan Privasi</button>
@@ -649,6 +672,14 @@
           <button type="button" class="btn" id="btnNextSet">Set Berikutnya →</button>
           <button type="button" class="btn ghost" id="btnHome">Kembali ke Beranda</button>
         </div>
+        <a class="aff-card" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
+          <span class="aff-badge">BUKU<br>CPNS</span>
+          <span class="aff-body">
+            <strong>Mau naikkan skor? Buku CPNS 2027 — Panduan Lengkap Sukses Seleksi CPNS</strong>
+            <span>Kupas tuntas TWK · TIU · TKP, +5.100 soal prediksi, bonus simulasi CAT &amp; tryout. Rating 4,8 · 6RB+ terjual di Shopee.</span>
+          </span>
+          <span class="aff-price"><b>Rp37.000</b><small>dengan voucher · link afiliasi</small></span>
+        </a>
       </div>
 
       <div class="panel">
@@ -2310,6 +2341,7 @@ function show(view){
 }
 document.addEventListener("click",function(e){
   if(e.target.closest && e.target.closest("#tgFloat")) track("klik_telegram",{});
+  if(e.target.closest && e.target.closest(".aff-card")) track("klik_affiliate",{produk:"buku-cpns-2027"});
 });
 
 /* ---------- Beranda: daftar set ---------- */
