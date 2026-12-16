@@ -36,14 +36,35 @@ input,select{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px sol
 .cta.alt{background:#0b7a43}
 footer{color:#5b6b82;font-size:13px;margin-top:24px}
 .more{width:100%;padding:13px;border:0;border-radius:12px;background:#0a2a5e;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
-</style></head><body><div class="wrap">
+#peta{height:340px;border-radius:16px;margin-top:14px;border:1.5px solid #dbe4f0;z-index:0}
+@media(max-width:560px){#peta{height:280px}}
+.geo{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.geo select{width:auto;flex:1;min-width:150px}
+.geo button{flex:1;min-width:170px;padding:12px 14px;border:1.5px solid #1663d9;background:#eef5ff;color:#0f4fb0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.tag.jarak{background:#fff7ed;color:#9a3412}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body><div class="wrap">
 <header><a href="/">← Latihan SKD</a>
 <h1>Cek Formasi CPNS 2026 Sesuai Domisili</h1>
-<p>Isi kab/kota domisilimu untuk melihat formasi dengan lokasi penempatan di daerahmu. Data langsung dari portal SSCASN BKN.</p></header>
+<p>Pilih kab/kota domisilimu (atau pakai lokasimu), atur radius, dan lihat formasi terdekat di peta. Data langsung dari portal SSCASN BKN.</p></header>
 
 <div class="panel">
 <label for="qDomisili">📍 Domisili (kabupaten/kota/provinsi)</label>
-<input id="qDomisili" type="search" placeholder="Contoh: Pati, Palembang, Jawa Tengah…" autocomplete="off">
+<input id="qDomisili" type="search" list="daftarWilayah" placeholder="Ketik kab/kotamu, contoh: Kabupaten Pati…" autocomplete="off">
+<datalist id="daftarWilayah"></datalist>
+<div class="geo">
+<select id="qRadius" aria-label="Radius pencarian">
+<option value="0">Radius: semua Indonesia</option>
+<option value="25">Radius 25 km</option>
+<option value="50" selected>Radius 50 km</option>
+<option value="100">Radius 100 km</option>
+<option value="150">Radius 150 km</option>
+<option value="300">Radius 300 km</option>
+</select>
+<button type="button" id="btnGeo">📍 Pakai Lokasiku Sekarang</button>
+</div>
+<div id="peta" aria-label="Peta formasi CPNS"></div>
 <div class="grid">
 <div><label for="qJabatan">Jabatan / kata kunci</label><input id="qJabatan" type="search" placeholder="Contoh: guru, perawat, analis…" autocomplete="off"></div>
 <div><label for="qPendidikan">Pendidikan</label><input id="qPendidikan" type="search" placeholder="Contoh: S-1 Hukum, D-III Keperawatan…" autocomplete="off"></div>
@@ -67,36 +88,56 @@ footer{color:#5b6b82;font-size:13px;margin-top:24px}
 
 <footer>Sumber data: portal SSCASN BKN (sscasn.bkn.go.id), diambil langsung saat halaman dibuka. Pendaftaran dan syarat resmi hanya di SSCASN — pastikan kembali di sana sebelum submit. SKDPNS adalah situs latihan independen, bukan situs resmi BKN.</footer>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-var API="https://api-rekrutmen.bkn.go.id/portal/api";
-var DATA=[], shown=30;
+var DATA=[], shown=30, WILAYAH=[], pusat=null, lastJ=null;
 var $=function(id){return document.getElementById(id)};
 function fmt(n){return Number(n||0).toLocaleString("id-ID")}
 function gaji(a,b){if(!a&&!b)return"";var f=function(x){return "Rp"+(Number(x)/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt"};return a&&b&&a!==b?f(a)+"–"+f(b):f(a||b)}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function kursi(r){return Number(r.jumlah||r.kebutuhan||r.jumlah_kebutuhan||0)}
-var timer=null;
+var peta=L.map("peta").setView([-2.5,118],5);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(peta);
+var layerTitik=L.layerGroup().addTo(peta), layerPusat=L.layerGroup().addTo(peta);
+function gambarPeta(j){
+  layerTitik.clearLayers(); layerPusat.clearLayers();
+  (j.titik||[]).forEach(function(t){
+    var r=Math.min(16,5+Math.sqrt(t.kursi)/2);
+    L.circleMarker([t.lat,t.lng],{radius:r,color:"#0f4fb0",weight:1.5,fillColor:"#1663d9",fillOpacity:.55})
+      .bindPopup("<b>"+esc(t.daerah)+"</b><br>"+esc(t.provinsi)+"<br>"+fmt(t.formasi)+" formasi · "+fmt(t.kursi)+" kursi"+(t.jarak!=null?"<br>±"+fmt(t.jarak)+" km dari domisilimu":""))
+      .addTo(layerTitik);
+  });
+  if(pusat){
+    L.marker([pusat.lat,pusat.lng]).bindPopup("<b>Domisilimu</b>"+(pusat.nama?"<br>"+esc(pusat.nama):"")).addTo(layerPusat);
+    var rad=Number($("qRadius").value);
+    if(rad>0) L.circle([pusat.lat,pusat.lng],{radius:rad*1000,color:"#d97706",weight:1.5,fillColor:"#f59e0b",fillOpacity:.08}).addTo(layerPusat);
+    peta.setView([pusat.lat,pusat.lng],rad&&rad<=50?9:(rad<=150?8:6));
+  }
+}
 function render(j){
-  DATA=j.data||[];
+  lastJ=j; DATA=j.data||[];
   $("stats").hidden=false;
   $("stKursi").textContent=fmt(j.total_kursi); $("stFormasi").textContent=fmt(j.total_formasi); $("stInstansi").textContent=fmt(j.total_instansi);
-  var dom=$("qDomisili").value.trim();
-  $("status").textContent=j.total_formasi?("Menampilkan "+fmt(Math.min(shown,DATA.length))+" dari "+fmt(j.total_formasi)+" formasi"+(dom?(" di \u201c"+dom+"\u201d"):"")+", urut kursi terbanyak."):"Tidak ada formasi yang cocok. Coba nama kab/kota atau provinsi lain.";
+  var rad=Number($("qRadius").value);
+  $("status").textContent=j.total_formasi?("Menampilkan "+fmt(Math.min(shown,DATA.length))+" dari "+fmt(j.total_formasi)+" formasi"+(pusat?(" dalam radius "+(rad?rad+" km":"semua Indonesia")+" dari "+(pusat.nama||"lokasimu")+", urut terdekat"):", urut kursi terbanyak")+"."):"Tidak ada formasi yang cocok. Coba perbesar radius atau ganti kata kunci.";
   $("hasil").innerHTML=DATA.slice(0,shown).map(function(r){
     var g=gaji(r.penghasilan_min,r.penghasilan_max);
-    return '<div class="row"><h3>'+esc(r.nama_jabatan)+'</h3><div class="meta">'+esc(r.instansi||"")+(r.lokasi_formasi?(" \u00b7 "+esc(r.lokasi_formasi)):"")+'</div><div class="tags">'
-      +(kursi(r)?'<span class="tag kursi">'+fmt(kursi(r))+' kursi</span>':"")
+    return '<div class="row"><h3>'+esc(r.nama_jabatan)+'</h3><div class="meta">'+esc(r.instansi||"")+(r.lokasi_formasi?(" · "+esc(r.lokasi_formasi)):"")+'</div><div class="tags">'
+      +(r.jarak!=null?'<span class="tag jarak">±'+fmt(r.jarak)+' km</span>':"")
+      +(r.jumlah?'<span class="tag kursi">'+fmt(r.jumlah)+' kursi</span>':"")
       +(r.nama_pendidikan?'<span class="tag">'+esc(r.nama_pendidikan)+'</span>':"")
-      +((r.usia_min||r.usia_max)?'<span class="tag">'+esc(r.usia_min||"")+'\u2013'+esc(r.usia_max||"")+' th</span>':"")
+      +((r.usia_min||r.usia_max)?'<span class="tag">'+esc(r.usia_min||"")+'–'+esc(r.usia_max||"")+' th</span>':"")
       +(g?'<span class="tag gaji">'+g+'</span>':"")
       +(r.jenis_formasi?'<span class="tag">'+esc(r.jenis_formasi)+'</span>':"")
       +'</div></div>';
   }).join("");
   $("btnMore").hidden=DATA.length<=shown;
+  gambarPeta(j);
 }
 function cari(){
-  var qs=new URLSearchParams({domisili:$("qDomisili").value.trim(),jabatan:$("qJabatan").value.trim(),pendidikan:$("qPendidikan").value.trim()});
+  var qs=new URLSearchParams({jabatan:$("qJabatan").value.trim(),pendidikan:$("qPendidikan").value.trim()});
+  if(pusat){qs.set("lat",pusat.lat);qs.set("lng",pusat.lng);qs.set("radius",$("qRadius").value)}
+  else qs.set("domisili",$("qDomisili").value.trim());
   $("status").textContent="Mencari formasi…";
   fetch("/api/formasi?"+qs).then(function(r){return r.json()}).then(function(j){
     if(!j||j.error!==false) throw new Error("formasi");
@@ -105,8 +146,28 @@ function cari(){
     $("status").innerHTML='Data formasi belum bisa dimuat dari sini. Cek langsung di portal resmi: <a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a>';
   });
 }
-["qDomisili","qJabatan","qPendidikan"].forEach(function(id){$(id).addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(cari,450)})});
-$("btnMore").addEventListener("click",function(){shown+=30;$("hasil").scrollIntoView({behavior:"smooth",block:"end"});cariKeep()});
-function cariKeep(){var ev=new Event("input");shown=shown;render({data:DATA,total_kursi:Number($("stKursi").textContent.replace(/\D/g,"")),total_formasi:Number($("stFormasi").textContent.replace(/\D/g,"")),total_instansi:Number($("stInstansi").textContent.replace(/\D/g,""))})}
+var timer=null;
+function jadwal(){clearTimeout(timer);timer=setTimeout(cari,450)}
+$("qDomisili").addEventListener("input",function(){
+  var v=$("qDomisili").value.trim().toLowerCase();
+  var w=WILAYAH.filter(function(x){return x.nama.toLowerCase()===v})[0];
+  pusat=w?{lat:w.lat,lng:w.lng,nama:w.nama+", "+w.prov}:null;
+  jadwal();
+});
+["qJabatan","qPendidikan"].forEach(function(id){$(id).addEventListener("input",jadwal)});
+$("qRadius").addEventListener("change",cari);
+$("btnGeo").addEventListener("click",function(){
+  if(!navigator.geolocation){$("status").textContent="Browser tidak mendukung lokasi. Pilih kab/kota manual ya.";return}
+  $("status").textContent="Mengambil lokasimu…";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    pusat={lat:pos.coords.latitude,lng:pos.coords.longitude,nama:"lokasi saat ini"};
+    $("qDomisili").value=""; cari();
+  },function(){$("status").textContent="Lokasi tidak diizinkan. Pilih kab/kota manual dari daftar ya."},{timeout:10000});
+});
+$("btnMore").addEventListener("click",function(){shown+=30;if(lastJ)render(lastJ)});
+fetch("/api/formasi?wilayah=1").then(function(r){return r.json()}).then(function(j){
+  WILAYAH=j.wilayah||[];
+  $("daftarWilayah").innerHTML=WILAYAH.map(function(w){return '<option value="'+esc(w.nama)+'">'+esc(w.prov)+'</option>'}).join("");
+}).catch(function(){});
 cari();
 </script></body></html>
