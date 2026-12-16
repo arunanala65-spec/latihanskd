@@ -303,6 +303,25 @@
     .wa-float .wa-icon{width:34px;height:34px}
     .wa-float .wa-text strong{font-size:13.5px}
   }
+  /* ---------- Floating Telegram ---------- */
+  .tg-float{position:fixed;left:18px;z-index:40;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    background:#229ed9;color:#fff;border-radius:999px;padding:10px 18px 10px 11px;
+    box-shadow:0 12px 28px rgba(20,90,130,.35);transition:background .15s,transform .15s}
+  .tg-float:hover{background:#1b8ac2;transform:translateY(-2px)}
+  .tg-float[hidden]{display:none}
+  .tg-float .tg-icon{width:38px;height:38px;border-radius:50%;background:#fff;
+    display:grid;place-items:center;flex:none}
+  .tg-float .tg-icon svg{width:21px;height:21px;fill:#229ed9;margin-left:-2px}
+  .tg-float .tg-text{display:flex;flex-direction:column;line-height:1.25}
+  .tg-float .tg-text small{font-size:11.5px;font-weight:700;color:#d8f1fc}
+  .tg-float .tg-text strong{font-size:14.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+  @media (max-width:480px){
+    .tg-float{left:12px;padding:8px 14px 8px 9px;gap:9px}
+    .tg-float .tg-icon{width:34px;height:34px}
+    .tg-float .tg-text strong{font-size:13.5px}
+  }
 
   @media (max-width:900px){
     .app{grid-template-columns:1fr}
@@ -656,6 +675,17 @@
   <span class="wa-text">
     <small>Info via WhatsApp</small>
     <strong>+62 822-3406-1450</strong>
+  </span>
+</a>
+
+<a class="tg-float" id="tgFloat" href="https://t.me/+2Rh0TrpIEzU2ZWQ1" target="_blank" rel="noopener noreferrer"
+   aria-label="Gabung Grup Diskusi Telegram Latihan SKD">
+  <span class="tg-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M21.9 4.4 18.8 19c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.96 9.03-8.16c.39-.35-.09-.54-.61-.2L6.66 12.7 1.85 11.2c-1.05-.33-1.07-1.05.22-1.55l18.8-7.25c.87-.33 1.63.2 1.03 2Z"/></svg>
+  </span>
+  <span class="tg-text">
+    <small>Komunitas Latihan SKD</small>
+    <strong>Gabung Grup Diskusi</strong>
   </span>
 </a>
 
@@ -2262,8 +2292,12 @@ function show(view){
   $("viewQuiz").hidden = view!=="quiz";
   $("viewResult").hidden = view!=="result";
   $("viewInfo").hidden = view!=="info";
+  var tg=$("tgFloat"); if(tg) tg.hidden = view==="quiz";
   window.scrollTo({top:0,behavior:"smooth"});
 }
+document.addEventListener("click",function(e){
+  if(e.target.closest && e.target.closest("#tgFloat")) track("klik_telegram",{});
+});
 
 /* ---------- Beranda: daftar set ---------- */
 function setKey(materi,n){ return materi+"-"+n; }
