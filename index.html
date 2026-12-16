@@ -365,6 +365,22 @@
   .aff-price b{display:block;color:#ee4d2d;font-size:17px;white-space:nowrap}
   .aff-price small{font-size:11.5px;color:#9a6a3a}
   @media (max-width:560px){ .aff-card{flex-wrap:wrap} .aff-price{text-align:left} }
+  /* ---------- Kartu paket PDF (produk sendiri) ---------- */
+  .paket-card{display:flex;gap:16px;align-items:center;text-decoration:none;color:#fff;
+    background:linear-gradient(135deg,#0a2350,#123a7d);border-top:5px solid #ffc531;border-radius:16px;
+    padding:18px;margin:18px 0;transition:transform .15s,box-shadow .15s}
+  .paket-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(10,35,80,.28)}
+  .paket-badge{flex:none;background:#ffc531;color:#0a2350;font-weight:800;font-size:13px;
+    border-radius:10px;padding:12px;text-align:center;line-height:1.25}
+  .paket-body{flex:1;min-width:0}
+  .paket-body strong{display:block;font-size:16.5px;line-height:1.35}
+  .paket-body span{display:block;font-size:13px;color:#c6d9f4;margin-top:4px;line-height:1.5}
+  .paket-price{flex:none;text-align:right}
+  .paket-price b{display:block;color:#ffc531;font-size:19px;white-space:nowrap}
+  .paket-price small{display:block;font-size:11.5px;color:#c6d9f4;margin:2px 0 8px}
+  .paket-cta{display:inline-block;background:#ffc531;color:#0a2350;font-weight:800;font-size:13px;
+    border-radius:999px;padding:8px 16px;white-space:nowrap}
+  @media (max-width:560px){ .paket-card{flex-wrap:wrap} .paket-price{text-align:left} }
 
   @media (max-width:900px){
     .app{grid-template-columns:1fr}
@@ -599,6 +615,15 @@
         </details>
       </div>
 
+      <a class="paket-card" data-posisi="beranda" href="https://lynk.id/latihanskd/2lexkkmoxllk" target="_blank" rel="noopener noreferrer">
+        <span class="paket-badge">5 PAKET<br>TRYOUT</span>
+        <span class="paket-body">
+          <strong>Paket Tryout SKD CPNS — 550 Soal + Pembahasan (PDF)</strong>
+          <span>Simulasi 110 soal / 100 menit ala CAT. Kunci, pembahasan, skor TKP per pilihan &amp; pelacak skor. Offline, bisa dicetak.</span>
+        </span>
+        <span class="paket-price"><b>Rp39.000</b><small>sekali bayar · via Lynk.id</small><span class="paket-cta">Lihat Paket →</span></span>
+      </a>
+
       <a class="aff-card" data-posisi="beranda" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
         <span class="aff-badge">BUKU<br>CPNS</span>
         <span class="aff-body">
@@ -698,6 +723,15 @@
           <button type="button" class="btn" id="btnNextSet">Set Berikutnya →</button>
           <button type="button" class="btn ghost" id="btnHome">Kembali ke Beranda</button>
         </div>
+        <a class="paket-card" data-posisi="hasil" href="https://lynk.id/latihanskd/2lexkkmoxllk" target="_blank" rel="noopener noreferrer">
+          <span class="paket-badge">5 PAKET<br>TRYOUT</span>
+          <span class="paket-body">
+            <strong>Mau simulasi lengkap? Paket Tryout SKD CPNS — 550 Soal + Pembahasan (PDF)</strong>
+            <span>Simulasi 110 soal / 100 menit ala CAT. Kunci, pembahasan, skor TKP per pilihan &amp; pelacak skor. Offline, bisa dicetak.</span>
+          </span>
+          <span class="paket-price"><b>Rp39.000</b><small>sekali bayar · via Lynk.id</small><span class="paket-cta">Lihat Paket →</span></span>
+        </a>
+
         <a class="aff-card" data-posisi="hasil" href="https://s.shopee.co.id/4VfAW6CxL4?share_channel_code=1" target="_blank" rel="sponsored noopener noreferrer">
           <span class="aff-badge">BUKU<br>CPNS</span>
           <span class="aff-body">
@@ -2368,6 +2402,7 @@ function show(view){
 document.addEventListener("click",function(e){
   if(e.target.closest && e.target.closest("#tgFloat")) track("klik_telegram",{});
   if(e.target.closest && e.target.closest(".aff-card")) track("klik_affiliate",{produk:"buku-cpns-2027",posisi:(e.target.closest(".aff-card").dataset.posisi||"")});
+  if(e.target.closest && e.target.closest(".paket-card")) track("klik_paket_pdf",{produk:"paket-tryout-skd-550",posisi:(e.target.closest(".paket-card").dataset.posisi||"")});
 });
 
 /* ---------- Beranda: daftar set ---------- */
@@ -3007,7 +3042,7 @@ var INFO={
     "<li><b>Progres latihan:</b> skor terbaik, set yang selesai, dan streak harian disimpan di penyimpanan lokal (localStorage) browser perangkatmu sendiri. Data ini tidak dikirim ke server kami dan terhapus bila kamu membersihkan data browser.</li>"+
     "<li><b>Tanpa akun:</b> situs ini tidak meminta nama, email, atau kata sandi untuk berlatih.</li></ul>"+
     "<h3>Iklan</h3><p>Situs ini menampilkan iklan dari jaringan Monetag untuk membiayai layanan gratis ini. Monetag dapat memakai cookie/penyimpanan lokal dan data perangkat (seperti alamat IP, jenis browser, dan halaman yang dibuka) untuk menayangkan dan mengukur iklan sesuai kebijakan privasi Monetag. Kamu dapat memblokir cookie pihak ketiga di pengaturan browser.</p>"+
-    "<h3>Tautan pihak ketiga</h3><p>Tombol WhatsApp mengarah ke WhatsApp dan tombol grup diskusi mengarah ke Telegram; aktivitas di sana tunduk pada kebijakan privasi masing-masing layanan. Situs ini juga memuat tautan afiliasi Shopee: pembelian melalui tautan tersebut dapat memberi komisi kepada pengelola tanpa menambah harga yang kamu bayar. Harga dan rating pada kartu rekomendasi dapat berubah mengikuti Shopee. Kami tidak menjual data pribadi.</p>"+
+    "<h3>Tautan pihak ketiga</h3><p>Tombol WhatsApp mengarah ke WhatsApp dan tombol grup diskusi mengarah ke Telegram; aktivitas di sana tunduk pada kebijakan privasi masing-masing layanan. Situs ini juga memuat tautan afiliasi Shopee: pembelian melalui tautan tersebut dapat memberi komisi kepada pengelola tanpa menambah harga yang kamu bayar. Harga dan rating pada kartu rekomendasi dapat berubah mengikuti Shopee. Kartu Paket Tryout SKD mengarah ke Lynk.id untuk pembelian produk digital kami; transaksi dan data pembayaran diproses Lynk.id sesuai kebijakan privasinya. Kami tidak menjual data pribadi.</p>"+
     "<h3>Kontak</h3><p>Pertanyaan soal privasi dapat disampaikan lewat WhatsApp +62 822-3406-1450.</p>"},
   kontak:{title:"Kontak",body:
     "<p>Pertanyaan, koreksi soal, atau kerja sama dapat disampaikan lewat WhatsApp:</p>"+
