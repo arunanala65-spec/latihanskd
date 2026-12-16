@@ -24,8 +24,9 @@ export default async function handler(req, res) {
     const { data, event } = await load();
     const q = (req.query || {});
     const dom = String(q.domisili || "").toLowerCase(), jab = String(q.jabatan || "").toLowerCase(), pen = String(q.pendidikan || "").toLowerCase();
+    const domRe = dom ? new RegExp("(?<![a-z])" + dom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-z])") : null;
     const rows = data.filter(r =>
-      (!dom || String(r.lokasi_formasi || "").toLowerCase().includes(dom)) &&
+      (!domRe || domRe.test(String(r.lokasi_formasi || "").toLowerCase())) &&
       (!jab || (String(r.nama_jabatan || "") + " " + String(r.instansi || "")).toLowerCase().includes(jab)) &&
       (!pen || String(r.nama_pendidikan || "").toLowerCase().includes(pen))
     ).sort((a, b) => (b.jumlah || 0) - (a.jumlah || 0));
