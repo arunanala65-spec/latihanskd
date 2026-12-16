@@ -76,38 +76,37 @@ function fmt(n){return Number(n||0).toLocaleString("id-ID")}
 function gaji(a,b){if(!a&&!b)return"";var f=function(x){return "Rp"+(Number(x)/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt"};return a&&b&&a!==b?f(a)+"–"+f(b):f(a||b)}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function kursi(r){return Number(r.jumlah||r.kebutuhan||r.jumlah_kebutuhan||0)}
-function render(){
-  var dom=$("qDomisili").value.trim().toLowerCase(), jab=$("qJabatan").value.trim().toLowerCase(), pen=$("qPendidikan").value.trim().toLowerCase();
-  var rows=DATA.filter(function(r){
-    if(dom && String(r.lokasi_formasi||"").toLowerCase().indexOf(dom)<0) return false;
-    if(jab && (String(r.nama_jabatan||"")+" "+String(r.instansi||r.nama_instansi||"")).toLowerCase().indexOf(jab)<0) return false;
-    if(pen && String(r.nama_pendidikan||"").toLowerCase().indexOf(pen)<0) return false;
-    return true;
-  }).sort(function(a,b){return kursi(b)-kursi(a)});
-  var totalKursi=rows.reduce(function(s,r){return s+kursi(r)},0);
-  var inst={}; rows.forEach(function(r){inst[r.instansi||r.nama_instansi||""]=1});
+var timer=null;
+function render(j){
+  DATA=j.data||[];
   $("stats").hidden=false;
-  $("stKursi").textContent=fmt(totalKursi); $("stFormasi").textContent=fmt(rows.length); $("stInstansi").textContent=fmt(Object.keys(inst).length);
-  $("status").textContent=rows.length?("Menampilkan "+fmt(Math.min(shown,rows.length))+" dari "+fmt(rows.length)+" formasi"+(dom?(" di “"+$("qDomisili").value.trim()+"”"):"")+", urut kursi terbanyak."):"Tidak ada formasi yang cocok. Coba nama kab/kota atau provinsi lain.";
-  $("hasil").innerHTML=rows.slice(0,shown).map(function(r){
+  $("stKursi").textContent=fmt(j.total_kursi); $("stFormasi").textContent=fmt(j.total_formasi); $("stInstansi").textContent=fmt(j.total_instansi);
+  var dom=$("qDomisili").value.trim();
+  $("status").textContent=j.total_formasi?("Menampilkan "+fmt(Math.min(shown,DATA.length))+" dari "+fmt(j.total_formasi)+" formasi"+(dom?(" di \u201c"+dom+"\u201d"):"")+", urut kursi terbanyak."):"Tidak ada formasi yang cocok. Coba nama kab/kota atau provinsi lain.";
+  $("hasil").innerHTML=DATA.slice(0,shown).map(function(r){
     var g=gaji(r.penghasilan_min,r.penghasilan_max);
-    return '<div class="row"><h3>'+esc(r.nama_jabatan)+'</h3><div class="meta">'+esc(r.instansi||r.nama_instansi||"")+(r.lokasi_formasi?(" · "+esc(r.lokasi_formasi)):"")+'</div><div class="tags">'
+    return '<div class="row"><h3>'+esc(r.nama_jabatan)+'</h3><div class="meta">'+esc(r.instansi||"")+(r.lokasi_formasi?(" \u00b7 "+esc(r.lokasi_formasi)):"")+'</div><div class="tags">'
       +(kursi(r)?'<span class="tag kursi">'+fmt(kursi(r))+' kursi</span>':"")
       +(r.nama_pendidikan?'<span class="tag">'+esc(r.nama_pendidikan)+'</span>':"")
-      +((r.usia_min||r.usia_max)?'<span class="tag">'+esc(r.usia_min||"")+'–'+esc(r.usia_max||"")+' th</span>':"")
+      +((r.usia_min||r.usia_max)?'<span class="tag">'+esc(r.usia_min||"")+'\u2013'+esc(r.usia_max||"")+' th</span>':"")
       +(g?'<span class="tag gaji">'+g+'</span>':"")
-      +(r.jenis_formasi_nama?'<span class="tag">'+esc(r.jenis_formasi_nama)+'</span>':"")
+      +(r.jenis_formasi?'<span class="tag">'+esc(r.jenis_formasi)+'</span>':"")
       +'</div></div>';
   }).join("");
-  $("btnMore").hidden=rows.length<=shown;
+  $("btnMore").hidden=DATA.length<=shown;
 }
-["qDomisili","qJabatan","qPendidikan"].forEach(function(id){$(id).addEventListener("input",function(){shown=30;render()})});
-$("btnMore").addEventListener("click",function(){shown+=30;render()});
-fetch("/api/formasi").then(function(r){return r.json()}).then(function(j){
-  if(!j||j.error!==false||!Array.isArray(j.data)||!j.data.length) throw new Error("formasi");
-  DATA=j.data; render();
-  if(window.gtag) gtag("event","formasi_dimuat",{jumlah:DATA.length});
-}).catch(function(){
-  $("status").innerHTML='Data formasi belum bisa dimuat dari sini. Cek langsung di portal resmi: <a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a>';
-});
+function cari(){
+  var qs=new URLSearchParams({domisili:$("qDomisili").value.trim(),jabatan:$("qJabatan").value.trim(),pendidikan:$("qPendidikan").value.trim()});
+  $("status").textContent="Mencari formasi…";
+  fetch("/api/formasi?"+qs).then(function(r){return r.json()}).then(function(j){
+    if(!j||j.error!==false) throw new Error("formasi");
+    shown=30; render(j);
+  }).catch(function(){
+    $("status").innerHTML='Data formasi belum bisa dimuat dari sini. Cek langsung di portal resmi: <a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a>';
+  });
+}
+["qDomisili","qJabatan","qPendidikan"].forEach(function(id){$(id).addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(cari,450)})});
+$("btnMore").addEventListener("click",function(){shown+=30;$("hasil").scrollIntoView({behavior:"smooth",block:"end"});cariKeep()});
+function cariKeep(){var ev=new Event("input");shown=shown;render({data:DATA,total_kursi:Number($("stKursi").textContent.replace(/\D/g,"")),total_formasi:Number($("stFormasi").textContent.replace(/\D/g,"")),total_instansi:Number($("stInstansi").textContent.replace(/\D/g,""))})}
+cari();
 </script></body></html>
