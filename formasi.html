@@ -103,14 +103,10 @@ function render(){
 }
 ["qDomisili","qJabatan","qPendidikan"].forEach(function(id){$(id).addEventListener("input",function(){shown=30;render()})});
 $("btnMore").addEventListener("click",function(){shown+=30;render()});
-fetch(API+"/event").then(function(r){return r.json()}).then(function(j){
-  if(!j||j.error!==false||!Array.isArray(j.data)||!j.data.length) throw new Error("event");
-  var ev=j.data.filter(function(e){return /2026/.test(e.nama_event||e.nama||"")})[0]||j.data[0];
-  return fetch(API+"/spf/"+encodeURIComponent(ev.event_id)).then(function(r){return r.json()}).then(function(j2){
-    if(!j2||j2.error!==false||!Array.isArray(j2.data)) throw new Error("spf");
-    DATA=j2.data; render();
-    if(window.gtag) gtag("event","formasi_dimuat",{jumlah:DATA.length});
-  });
+fetch("/api/formasi").then(function(r){return r.json()}).then(function(j){
+  if(!j||j.error!==false||!Array.isArray(j.data)||!j.data.length) throw new Error("formasi");
+  DATA=j.data; render();
+  if(window.gtag) gtag("event","formasi_dimuat",{jumlah:DATA.length});
 }).catch(function(){
   $("status").innerHTML='Data formasi belum bisa dimuat dari sini. Cek langsung di portal resmi: <a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a>';
 });
