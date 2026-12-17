@@ -2693,8 +2693,6 @@ function finishSession(auto){
     skor:r.total,skor_maks:r.max,persen:Math.round(r.total/r.max*100),mode:state.mode});
   renderResult(auto);
   show("result"); renderSets();
-  if(window.monetagVignette) monetagVignette();
-  if(window.monetagInPagePush) monetagInPagePush();
   if(auto) toast("Waktu habis — jawabanmu langsung dinilai.");
 }
 function renderResult(auto){
@@ -3088,7 +3086,7 @@ if(state.unlockAll) $("unlockAll").setAttribute("aria-checked","true");
 })();
 </script>
 <script>
-/* Monetag — vignette setelah selesai latihan, in-page push di homepage.
+/* Monetag — vignette + in-page push di halaman depan (keputusan tuan 17 Des 2026).
    Popunder sengaja tidak dipasang. */
 (function(){
   var vignetteLoaded=false, inPageLoaded=false;
@@ -3110,7 +3108,9 @@ if(state.unlockAll) $("unlockAll").setAttribute("aria-checked","true");
     s.src=src;
     (document.head||document.documentElement).appendChild(s);
   };
-  /* in-page push hanya dimuat di halaman hasil (finishSession), bukan homepage/soal */
+  /* tampil di halaman depan saat pertama dibuka */
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){monetagVignette();monetagInPagePush()});
+  else { monetagVignette(); monetagInPagePush(); }
 })();
 </script>
 </body>
